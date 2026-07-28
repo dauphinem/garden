@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Jardin">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>Jardin analytique</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="date" id="today"></p>
+        <h1 id="page-title">Aujourd’hui</h1>
+      </div>
+      <button class="round-button" id="more-button" aria-label="Plus d’options">•••</button>
+    </header>
+
+    <main>
+      <section class="screen active" data-screen="today">
+        <article class="welcome-card">
+          <span class="folio">Carnet personnel · <span id="concept-total">0</span> concepts</span>
+          <h2>Une pensée se cultive par petites touches.</h2>
+          <p>Note ce que tu rencontres aujourd’hui. Tu pourras laisser la fiche mûrir ensuite.</p>
+        </article>
+        <div class="section-title"><h2>À reprendre</h2><button data-go="library">Tout voir</button></div>
+        <div id="recent-list" class="stack"></div>
+      </section>
+
+      <section class="screen" data-screen="library">
+        <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Rechercher dans le carnet"></label>
+        <div class="library-tabs"><button class="selected" data-library="concepts">Concepts</button><button data-library="authors">Auteurs</button><button data-library="reviews">Révisions</button></div>
+        <div class="section-title library-action"><h2 id="library-heading">Concepts</h2><button id="library-add">Ajouter</button></div>
+        <div id="library-list" class="stack"></div>
+        <div id="empty-library" class="empty" hidden><span>✦</span><h2>Le carnet est vide</h2><p>Ajoute le premier concept rencontré.</p></div>
+      </section>
+
+      <section class="screen" data-screen="reading">
+        <article class="review-intro"><span class="folio">Liste de lecture</span><h2>Lire, annoter, relier.</h2><p>Garde les textes qui accompagnent ton cheminement et relie-les à ton jardin.</p></article>
+        <div class="section-title"><h2>Mes textes</h2><button id="add-text-button">Ajouter</button></div>
+        <div class="filter-row"><button class="chip selected" data-reading-filter="all">Tous</button><button class="chip" data-reading-filter="À lire">À lire</button><button class="chip" data-reading-filter="En cours">En cours</button><button class="chip" data-reading-filter="Lu">Lus</button></div>
+        <div id="reading-list" class="stack"></div>
+      </section>
+
+      <section class="screen" data-screen="settings">
+        <div class="settings-group">
+          <h2>Données du carnet</h2>
+          <button id="export-button" class="settings-row"><span>Exporter une sauvegarde</span><b>↓</b></button>
+          <label class="settings-row"><span>Importer une sauvegarde</span><b>↑</b><input id="import-input" type="file" accept="application/json" hidden></label>
+        </div>
+        <p class="privacy-note">Toutes les données restent dans ce navigateur. Aucun compte, aucun serveur et aucune IA ne sont utilisés dans cette version.</p>
+      </section>
+
+      <section class="screen detail-screen" data-screen="detail">
+        <button class="back-button" data-go="library">‹ Bibliothèque</button>
+        <div class="detail-heading"><span class="context-pill" id="detail-context"></span><h2 id="detail-name"></h2><p id="detail-date"></p></div>
+        <div class="mastery-card" id="mastery-card">
+          <div><span class="folio">Niveau de maîtrise</span><strong id="mastery-label"></strong></div>
+          <div class="mastery-dots" id="mastery-dots"></div>
+          <input id="mastery-range" type="range" min="1" max="5" step="1">
+        </div>
+        <div id="card-list" class="card-list"></div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Navigation principale">
+      <button class="tab active" data-go="today"><span>⌂</span><small>Aujourd’hui</small></button>
+      <button class="tab" data-go="library"><span>▤</span><small>Bibliothèque</small></button>
+      <button class="add-button" id="add-button" aria-label="Ajouter un concept"><span>＋</span></button>
+      <button class="tab" data-go="reading"><span>◇</span><small>Lectures</small></button>
+      <button class="tab" data-go="settings"><span>⚙︎</span><small>Réglages</small></button>
+    </nav>
+  </div>
+
+  <dialog id="quick-dialog" class="sheet">
+    <form id="quick-form">
+      <div class="sheet-handle"></div><div class="sheet-title"><div><span class="folio">Nouvelle rencontre</span><h2>Planter un concept</h2></div><button type="button" data-close="quick-dialog">×</button></div>
+      <label>Nom du concept<input name="name" required autocomplete="off" placeholder="Ex. Désobjectalisation"></label>
+      <label>Contexte<select name="context"><option>Lecture</option><option>Staff</option><option>Supervision</option><option>Situation clinique</option><option>Discussion</option><option>Autre</option></select></label>
+      <label>Une première note <small>(facultatif)</small><textarea name="note" rows="3" placeholder="Ce qui t’a interpellée…"></textarea></label>
+      <button class="primary" type="submit">Ajouter au carnet</button>
+    </form>
+  </dialog>
+
+  <dialog id="create-dialog" class="sheet">
+    <form id="create-form">
+      <div class="sheet-handle"></div><div class="sheet-title"><div><span class="folio" id="create-kicker">Nouvelle fiche</span><h2 id="create-title">Ajouter</h2></div><button type="button" data-close="create-dialog">×</button></div>
+      <input type="hidden" name="kind">
+      <label id="create-name-label">Nom<input name="name" required autocomplete="off"></label>
+      <div id="text-create-fields" hidden>
+        <label>Type<select name="format"><option>Livre</option><option>Article</option><option>Chapitre</option><option>Conférence</option><option>Autre</option></select></label>
+        <label>Statut<select name="status"><option>À lire</option><option>En cours</option><option>Lu</option></select></label>
+        <label>Référence bibliographique<textarea name="reference" rows="3"></textarea></label>
+      </div>
+      <button class="primary" type="submit">Créer la fiche</button>
+    </form>
+  </dialog>
+
+  <dialog id="edit-dialog" class="sheet">
+    <form id="edit-form">
+      <div class="sheet-handle"></div><div class="sheet-title"><div><span class="folio">Modifier la carte</span><h2 id="edit-title"></h2></div><button type="button" data-close="edit-dialog">×</button></div>
+      <input type="hidden" name="field">
+      <label id="edit-text-label">Contenu<textarea name="content" rows="8"></textarea></label>
+      <div id="question-fields" hidden><label>Question<textarea name="question" rows="3"></textarea></label><label>Réponse<textarea name="answer" rows="5"></textarea></label></div>
+      <div id="relation-fields" hidden>
+        <p class="field-help" id="relation-help"></p>
+        <div id="relation-options" class="relation-options"></div>
+        <label id="new-author-label" hidden>Ajouter un auteur
+          <div class="inline-add"><input id="new-author" type="text" placeholder="Ex. Donald Winnicott"><button id="add-author" type="button">Ajouter</button></div>
+        </label>
+      </div>
+      <button class="primary" type="submit">Enregistrer</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
